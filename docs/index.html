@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><link rel="icon" href="data:,"><title>Marine Drive — Mumbai</title>
+<meta name="theme-color" content="#101c27">
+<style>
+*{box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none}
+body{background:#12212f;color:#fff;margin:0;font:16px system-ui,sans-serif;overflow:hidden}
+canvas,#menu,#loading{position:fixed;inset:0;width:100%;height:100%}
+#menu,#loading{background:linear-gradient(90deg,#071522f7,#071522cf 29%,#09182b00 73%);display:flex;align-items:center;padding:5vw}
+#panel{width:min(355px,95vw);max-height:96dvh;overflow:auto;scrollbar-width:thin;touch-action:pan-y}
+h1{font-size:clamp(26px,3vw,41px);letter-spacing:.125em;font-weight:440;margin:0;white-space:nowrap}
+small{color:#ffcf90;display:block;letter-spacing:.32em;font-size:12px;margin:7px 0 28px}
+button,select{font:inherit;color:white;background:#213543cc;border:1px solid #d7edff1c;border-radius:5px;cursor:pointer;padding:11px 13px}
+button:hover,button:focus-visible{background:#386077}
+#panel button{display:block;width:100%;text-align:left;margin:6px 0}
+#panel button:first-child{background:#ffcc8d;color:#172337;font-weight:600}
+#panel button b{float:right;font-weight:400;opacity:.72}
+p,label{font-size:14px;line-height:1.6}
+input{touch-action:pan-y}input,select{display:block;width:100%;accent-color:#f9ba72;margin:4px 0 16px}
+a{color:inherit;font-size:11px;text-decoration:none}
+footer{margin:20px 0 4px;opacity:.74}
+#hud,#status,#touch,#tools{position:fixed}
+#status,#hud{background:#061625b8;padding:9px 14px;font-size:14px;letter-spacing:.04em;border-radius:6px;pointer-events:none}
+#status{left:16px;top:16px}
+#hud{bottom:5%;left:50%;transform:translateX(-50%);white-space:nowrap}
+#tools{top:14px;right:16px}
+#touch{display:none;bottom:4%;width:100%;padding:0 3%;justify-content:space-between;pointer-events:none}
+#touch button{background:#071729ad;padding:14px;pointer-events:auto;font-size:20px;margin:2px}
+[hidden]{display:none!important}
+@media(pointer:coarse),(max-width:740px){#touch{display:flex}#hud{bottom:115px;font-size:12px}#status{font-size:12px}#panel button{padding:9px}#panel{padding-bottom:12px}#tools button{font-size:12px;padding:10px}#menu{background:linear-gradient(90deg,#061829eb,#07152244)}small{margin-bottom:15px}}
+@media(max-height:520px){#menu{padding:2vh 4vw}#panel{width:310px}#panel button{padding:6px;font-size:14px}footer{margin:6px 0}small{margin-bottom:8px}h1{font-size:21px}}
+</style></head>
+<body>
+<canvas id="view"></canvas>
+<div id="game" hidden><div id="status"></div><div id="hud"></div><div id="tools"><button id="switcher">Vehicles</button> <button id="pause">Menu</button></div>
+<div id="touch"><div><button data-k="KeyA">◀</button><button data-k="KeyD">▶</button></div><div><button id="action">Sit</button><button data-k="KeyS">▼</button><button data-k="KeyW">▲</button></div></div></div>
+<div id="menu" hidden><section id="panel"><h1>MARINE DRIVE</h1><small>MUMBAI &nbsp; / &nbsp; 18.93° N</small><div id="options"></div><footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> &nbsp; · &nbsp; <a href="https://github.com/rishabhgpt337-png/marine-drive-mumbai" target="_blank" rel="noopener">GitHub ↗</a></footer></section></div>
+<div id="loading"><div><h1>MARINE DRIVE</h1><small id="progress">LOADING MUMBAI…</small></div></div>
+<script type="module">import('./main.js').catch(e=>{console.error(e);document.querySelector('#progress').textContent='Could not load the game. Try a WebGL 2 browser and refresh. '+e.message})</script>
+</body></html>
+

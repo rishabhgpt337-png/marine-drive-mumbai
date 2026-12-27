@@ -1,0 +1,9 @@
+UnityProject/Library/
+UnityProject/Logs/
+UnityProject/Temp/
+UnityProject/obj/
+Builds/
+UnityProject/UserSettings/
+
+__pycache__/
+*.pyc
