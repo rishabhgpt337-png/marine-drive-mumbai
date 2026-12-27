@@ -1,0 +1,43 @@
+# Rendering & Optimization Audit
+
+Target engine: **Unity 6.3 LTS (`6000.3.5f2`) Universal Render Pipeline (URP)**  
+Default safe laptop preset: **Low (`720p`, `30 FPS` cap)**, configurable at runtime via `Settings -> Low / Medium / High` (`World.ApplyQuality`).
+
+## 1. URP Rendering Techniques Implemented
+
+| Technique | Status | Implementation (Files & Symbols) | Notes / Preset Scaling & Limitations |
+|---|---|---|---|
+| **PBR Materials (Albedo, Normal, Roughness/Smoothness, Metallic, AO)** | Implemented | `UnityProject/Assets/Editor/Surfaces.cs` (`Surfaces.Prepare`), `UnityProject/Assets/Resources/PBR/{asphalt_02,asphalt_04,brushed_concrete,chipped_concrete,clay_plaster,coast_sand_01}.mat`, `G.cs` (`G.M`, `G.Shine`) | Packed metallic/smoothness/AO `_Mask.png`, GL normal maps `_nor_gl.jpg`, max texture size `1024`, streaming mipmaps enabled, aniso level `8`. |
+| **Clearcoat** | Implemented | `Surfaces.cs:42,46` -> `Assets/Resources/Enamel.mat` (`Universal Render Pipeline/Complex Lit`, `_CLEARCOAT`, `_ClearCoatMask = 1`, `_ClearCoatSmoothness = .93f`) applied to vehicle `Paint_*` materials in `VehicleFinish.cs:23` | Used on Kestrel GT and Krait 1000 body panels. |
+| **Transparent Glazing** | Implemented | `Surfaces.cs:38-41,45` -> `Assets/Resources/Glazing.mat` (`_SURFACE_TYPE_TRANSPARENT`, `c.a = .135f`) | Windscreens/canopy glass; shadow casting disabled on glazing to preserve interior legibility. |
+| **Dynamic Weather & Wet Surface Modulation** | Implemented | `G.cs` (`G.Shine`), `World.cs:225,235`, `Sea.shader` (`_Wet`) | Dynamically interpolates asphalt smoothness (`0.34 -> 0.90`), metallic (`0 -> 0.14`), bump scale (`0.68 -> 0.38`), promenade stone smoothness (`0.35 -> 0.82`), monsoon rain particle emission, and ocean ripple intensity. |
+| **Gerstner Ocean Waves** | Implemented | `Assets/Resources/Sea.shader` (`Swell`, 4 directional wave components with distance LOD falloff `1 - smoothstep(28, 136, distanceXZ)`) over `SeaSystem.MakeMesh` exponential polar annulus mesh (`208` spokes x `126` rings) | Analytical crest height & partial derivatives (`v.field`) feed surface normals, foam, and subsurface scattering. |
+| **Ocean Fresnel, Shoreline Foam & Breaker Spray** | Implemented | `Sea.shader:77,111-118`, `SeaSystem.cs` (`SetupSpray`, `LateUpdate`) | Schlick Fresnel (`0.028 + 0.972 * pow(1 - dot(N, V), 5)`), dual-layer ripple normals (`_Chop`), shorebreak foam band (`_Edge`), impact ring (`_Impact`), and world-space particle spray (`maxParticles = 150`). |
+| **Shallow-Water Caustics & Subsurface Crest Scattering** | Implemented | `Sea.shader:87-97` | Dual-sample scrolling interference caustics (`depth < 3.8 m`) near seawall/Chowpatty beach and view-sun forward subsurface wave scattering (`pow(saturate(dot(-sight, sun)), 4)`). Analytical approximation (not path-traced). |
+| **Selective Planar Ocean Reflections** | Implemented (Med/High) | `SeaSystem.cs` (`SetupPlanar`, `ReleasePlanar`, `doPlanar`), `Sea.shader:100-106` (`_PlanarTex`, `_HasPlanar`) | Lazy-allocated `384x216` `DefaultHDR` `RenderTexture`, oblique clip plane, rendered every 3rd frame (`Time.frameCount % 3 == 0`). Disabled & RT released on `Low`. |
+| **Realtime Coastal Reflection Probe** | Implemented (Med/High) | `World.cs:73-82,121-126,228-233` (`Coastal Reflection Probe`) | `ReflectionProbeMode.Realtime`, `IndividualFaces` time-slicing (`64` Med / `128` High, `farClipPlane = 320`), updates only on `>= 2 s` interval or sky/rain changes. Disabled on `Low` (uses `DefaultReflectionMode.Skybox`). |
+| **SSAO (Screen Space Ambient Occlusion)** | Implemented (Med/High) | `Builder.cs:77-116` -> `Assets/Settings/MarineRenderer.asset`, registered via `MarinePipelineMed.asset` in `ProjectSettings/QualitySettings.asset` | Uses `InterleavedGradient`, `Downsample = true`, `Samples = 2` (Low 4 samples), `Radius = 0.35`, `Intensity = 0.65`. Disabled on `Low` (`MarineRendererLow.asset`). |
+| **Post-Processing (Bloom, ACES Tonemapping, Color Adjustments)** | Implemented (Med/High) | `Builder.cs:139-174` -> `Assets/Resources/MarineVolumeProfile.asset`, `World.cs:62-67,119-120` | ACES Filmic tonemapping, Bloom (`threshold = 1.18`, `intensity = 0.35`), post exposure `0.05`. Disabled on `Low` (`uac.renderPostProcessing = false`, `postVol.enabled = false`). |
+| **Cascaded Shadows** | Implemented | `Builder.cs`, `World.cs:69,115-116`, `MarinePipelineLow.asset`, `MarinePipelineMed.asset` | Low: `1024`, hard shadows, `1` cascade, `48 m`. Medium: `2048`, soft shadows, `2` cascades, `74 m`. High: `2048`, soft shadows, `3` cascades, `95 m`. |
+| **Procedural Atmosphere, Exponential Haze & Night Emission** | Implemented | `Assets/Resources/MumbaiSky.shader`, `World.cs:220-225`, `City.cs:103-112,416`, `G.cs:19-21,32` | Procedural golden-hour/day/monsoon/starfield sky dome synchronized with sun direction, exponential fog, glowing Queen's Necklace streetlights (`FFD48B`), building windows, Devanagari/English shop signs, and vehicle headlights/taillights/blinkers. |
+| **Cockpit Mirror & Digital Gauges** | Implemented | `VehicleFinish.cs:42-44,93-95` | `192x76` rear-view mirror camera rendered every `10` frames on `Low` (`5` Med, `3` High); crisp `TextMesh` speed/gear readout. |
+
+## 2. Geometry, Meshing, Physics & Performance Optimizations
+
+| Optimization | Implementation | Details |
+|---|---|---|
+| **Chunked Coastline & Distance Streaming** | `Coast.cs:441-472` (`Coast.Stream`, `chunks`), `World.cs:227` | Splits the 3.84 km coastline into 128 m chunks; toggles chunk GameObjects beyond `900 m` every 30 frames (`Time.frameCount % 30 == 0`). |
+| **City Lot Culling & Hierarchical `LODGroup`** | `City.cs:188-192,299-306,423-426` | Uses 4 shared instanced stucco materials (`plasterPalette`) on showcase Art Deco buildings (`s < 660 m`); each building block has a 2-tier `LODGroup` (`15%` full facade + balcony details -> `2.5%` main shell -> culled), plus `760 m` active distance culling. |
+| **GPU Instancing & SRP Batching** | `Builder.cs:127,197`, `G.cs:10,15`, `City.cs:101,120` | URP `useSRPBatcher = true` on both pipelines; `enableInstancing = true` across shared materials (`Surface`, `PBR/*`, `plasterPalette`, `CityAtlas`). |
+| **Batched Procedural Mesh Buffers & Read-Only Upload** | `Coast.cs` (`Buffer.Bake`), `City.cs` (`Geometry.Finish`), `SeaSystem.cs:57` | Combines coastal quads/props per material per 128 m chunk and calls `mesh.UploadMeshData(true)` where readback is unnecessary to drop CPU mesh copies. |
+| **Traffic / Walker Active Radius Culling** | `City.cs:427-449` | Deactivates vehicles beyond `320 m` and pedestrians beyond `110 m`; `LODGroup` also attached to each traffic actor (`City.cs:385-387`). |
+| **Texture Compression & Mipmap Streaming** | `Surfaces.cs:9-13`, `Builder.cs:216` | `CompressedHQ` (`DXT1`/`DXT5`/`BC5` via Unity importer), `maxTextureSize = 1024`, `streamingMipmaps = true`, `QualitySettings.streamingMipmapsActive = true`. Keeps runtime texture memory at `29.7 MB` in 720p Low. |
+| **Audio Thread-Safety & Filter Isolation** | `VehicleFinish.cs:4-23,55-68`, `World.cs:35-38` | `SynthVoice` (`OnAudioFilterRead`) and `EngineHighAudio` (`AudioLowPassFilter`) run on dedicated child GameObjects; `World.LoadLoop` places spatial `surf` `AudioSource` on its own child GameObject so moving the breaker anchor does not move `City`. |
+| **Zero-Allocation Physics Loops** | `CarDynamics.cs`, `BikeDynamics.cs:16,117` | Preallocated `RaycastHit[8]` buffers and cached transforms keep per-frame GC allocation to `742.67 B` in gameplay telemetry. |
+
+## 3. Remaining Visual & Rendering Limitations
+
+1. **Integrated GPU Hardware Ceiling**: Tested hardware (`AMD Ryzen 5 7520U` / `Radeon(TM) Graphics`, `512 MB` UMA VRAM) holds `29–30 FPS` on `Low (720p, 30 FPS cap)` (`15.22 ms` driving GPU time), while enabling `Medium` (`SSAO + Bloom + ACES + HDR + 2x MSAA + 2048 soft shadows + Planar RT + Reflection Probe`) drops live driving framerate to ~`17 FPS` (`06_MediumLive.png`).
+2. **HDR Asphalt Micro-Sparkles on Medium/High**: Under grazing sunset lighting with `HDR` + `Bloom` enabled (`Medium`), `asphalt_02` normal micro-facets produce faint 1-pixel specular highlights (`06_MediumLive.png`).
+3. **Baked Lightmaps / GI**: Lighting uses real-time directional sun (`LightShadows.Soft` / hard on Low) + flat ambient sky/night interpolation + emissive night signage rather than pre-baked lightmaps (due to runtime procedural coastline/city instantiation).
+4. **4K Blender Renders Deferred**: Blender (`Blender 5.3.1`) was used cleanly to upgrade `Coupe.blend` -> `Coupe.fbx`, while offline 4K Cycles renders remain intentionally deferred to avoid GPU/RAM contention on this laptop.

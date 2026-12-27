@@ -1,0 +1,18 @@
+Unity 6000.3.5f2 | FixedUpdate 0.010 s | 2x timescale. All reported durations are simulated seconds.
+Kestrel GT on coastal carriageway, station 50 m, x -8 m.
+Dry acceleration target hit in 4.50 s. Peak 100.14 km/h. Peak cross-track drift 0.012 m, chassis tilt 0.81 deg. Final gear 3 at 5655 rpm.
+Brake 100.14 to 0.01 km/h in 2.48 s, displacement 33.51 m.
+Reverse with progressive full lock, 1.95 s: -3.75 km/h, chord 1.06 m, heading change -13.5 deg, equivalent arc radius 4.51 m (transient).
+Emergency steering (wet=0) 45.1 to 47.5 km/h, peak deviation 2.90 m, tilt 1.0 deg, controller slip 0.24.
+Emergency steering (wet=1) 45.0 to 46.7 km/h, peak deviation 2.39 m, tilt 0.7 deg, controller slip 0.29.
+Test fixture 80 mm raised slab at 5 m and barrier at 14 m. Advance 11.67 m, peak chassis rise before wall 0.053 m, peak 46.06 km/h, abrupt deceleration near barrier True.
+Reset: speed 0.00 km/h, root offset 0.008 m, tilt 0.06 deg, grounded True.
+Krait 1000 on coastal carriageway, station 50 m, x -8 m.
+Dry acceleration target hit in 3.87 s. Peak 100.06 km/h. Peak cross-track drift 0.000 m, chassis tilt 2.00 deg. Final gear 1 at 12086 rpm.
+Brake 100.06 to 0.46 km/h in 2.88 s, displacement 37.07 m.
+Reverse with progressive full lock, 1.95 s: -3.42 km/h, chord 1.26 m, heading change -10.7 deg, equivalent arc radius 6.73 m (transient).
+Emergency steering (wet=0) 45.2 to 46.0 km/h, peak deviation 1.99 m, tilt 36.0 deg, controller slip 0.08.
+Emergency steering (wet=1) 45.0 to 45.8 km/h, peak deviation 1.01 m, tilt 23.4 deg, controller slip 0.39.
+Test fixture 80 mm raised slab at 5 m and barrier at 14 m. Advance 13.12 m, peak chassis rise before wall 0.042 m, peak 44.40 km/h, abrupt deceleration near barrier True.
+Reset: speed 0.00 km/h, root offset 0.000 m, tilt 0.22 deg, grounded True.
+Road tests complete.

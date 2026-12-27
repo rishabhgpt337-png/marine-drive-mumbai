@@ -1,0 +1,112 @@
+[
+  {
+    "name": "asphalt_02",
+    "author": {
+      "Rob Tuytel": "All"
+    },
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/asphalt_02",
+    "size": [
+      3000.000238418579,
+      3000
+    ],
+    "maps": {
+      "Diffuse": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_diff_1k.jpg",
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_nor_gl_1k.jpg",
+      "Rough": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_rough_1k.jpg",
+      "AO": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_ao_1k.jpg"
+    }
+  },
+  {
+    "name": "brushed_concrete",
+    "author": {
+      "Dario Barresi": "Processing",
+      "Dimitrios Savva": "Photography"
+    },
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/brushed_concrete",
+    "size": [
+      2500,
+      2500
+    ],
+    "maps": {
+      "Diffuse": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brushed_concrete/brushed_concrete_diff_1k.jpg",
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brushed_concrete/brushed_concrete_nor_gl_1k.jpg",
+      "Rough": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brushed_concrete/brushed_concrete_rough_1k.jpg",
+      "AO": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brushed_concrete/brushed_concrete_ao_1k.jpg"
+    }
+  },
+  {
+    "name": "coast_sand_01",
+    "author": {
+      "Rob Tuytel": "All"
+    },
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/coast_sand_01",
+    "size": [
+      15000,
+      15000
+    ],
+    "maps": {
+      "Diffuse": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_01/coast_sand_01_diff_1k.jpg",
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_01/coast_sand_01_nor_gl_1k.jpg",
+      "Rough": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_01/coast_sand_01_rough_1k.jpg",
+      "AO": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_01/coast_sand_01_ao_1k.jpg"
+    }
+  },
+  {
+    "name": "chipped_concrete",
+    "author": {
+      "Amal Kumar": "All"
+    },
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/chipped_concrete",
+    "size": [
+      2002.079963684082,
+      2002.0811557769775
+    ],
+    "maps": {
+      "Diffuse": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/chipped_concrete/chipped_concrete_diff_1k.jpg",
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/chipped_concrete/chipped_concrete_nor_gl_1k.jpg",
+      "Rough": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/chipped_concrete/chipped_concrete_rough_1k.jpg",
+      "AO": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/chipped_concrete/chipped_concrete_ao_1k.jpg"
+    }
+  },
+  {
+    "name": "clay_plaster",
+    "author": {
+      "Amal Kumar": "All"
+    },
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/clay_plaster",
+    "size": [
+      1999.9996423721313,
+      1999.9996423721313
+    ],
+    "maps": {
+      "Diffuse": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_plaster/clay_plaster_diff_1k.jpg",
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_plaster/clay_plaster_nor_gl_1k.jpg",
+      "Rough": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_plaster/clay_plaster_rough_1k.jpg",
+      "AO": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_plaster/clay_plaster_ao_1k.jpg"
+    }
+  },
+  {
+    "name": "asphalt_04",
+    "author": {
+      "Jenelle van Heerden": "Processing",
+      "Sergej Majboroda": "Photography"
+    },
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/asphalt_04",
+    "size": [
+      4039.9999618530273,
+      4039.9999618530273
+    ],
+    "maps": {
+      "Diffuse": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_04/asphalt_04_diff_1k.jpg",
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_04/asphalt_04_nor_gl_1k.jpg",
+      "Rough": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_04/asphalt_04_rough_1k.jpg",
+      "AO": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_04/asphalt_04_ao_1k.jpg"
+    }
+  }
+]

@@ -1,0 +1,10 @@
+Device AMD Radeon(TM) Graphics, 640x480, stationary cockpit, 120 frames
+FPS 59.97, worst two frames FPS 54.01, frame timing CPU ms 16.66, GPU ms unavailable
+Draw Calls Count 0.00 Count
+SetPass Calls Count 0.00 Count
+Triangles Count 0.00 Count
+Total Used Memory 1889097004.75 Bytes
+Texture Memory 233447825.00 Bytes
+GC Allocated In Frame 235042.00 Bytes
+Main Thread 16758275.00 TimeNanoseconds
+Physics.Simulate 535350.00 TimeNanoseconds

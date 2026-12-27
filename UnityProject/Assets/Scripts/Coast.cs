@@ -308,36 +308,46 @@ new Vector3(-696.451f,0,3255.351f),
    Vector3 tmp=a;a=b;b=c;c=tmp;
   }
  }
- static void Tube(Buffer buf,Vector3 a,Vector3 b,float r,float end,int n=6){
+ static void Tube(Buffer buf,Vector3 a,Vector3 b,float r,float end,int n=6,bool bevelCap=false){
   Vector3 axis=(b-a).normalized;
   Vector3 x=Vector3.Cross(axis,Mathf.Abs(axis.y)>.9f?F:U).normalized,z=Vector3.Cross(x,axis);
   Vector3 last=x;
+  Vector3 tip=bevelCap?Vector3.Lerp(a,b,.93f):b;
+  float tipR=bevelCap?end*.86f:end;
   for(int i=1;i<=n;i++){
    float angle=i*Mathf.PI*2/n;
    Vector3 next=x*Mathf.Cos(angle)+z*Mathf.Sin(angle);
-   buf.Quad(a+last*r,b+last*end,b+next*end,a+next*r);
-   buf.Quad(b,b+next*end,b+last*end,b+last*end);
+   buf.Quad(a+last*r,tip+last*end,tip+next*end,a+next*r);
+   if(bevelCap){
+    buf.Quad(tip+last*end,b+last*tipR,b+next*tipR,tip+next*end);
+    buf.Quad(b,b+next*tipR,b+last*tipR,b+last*tipR);
+   }else{
+    buf.Quad(b,b+next*end,b+last*end,b+last*end);
+   }
    last=next;
   }
  }
  static System.Random rand;
  static float Range(float a,float b)=>a+(b-a)*(float)rand.NextDouble();
  static void Palm(float s,float x) {
-  Vector3 root=At(s,x), top=root+V(Range(-1,1),Range(6.4f,10),Range(-1,1));
-  Vector3 bend=Vector3.Lerp(root,top,.55f)+R*.24f;
-  Tube(M("6E5540"),root,bend,.24f,.16f);
-  Tube(M("79624D"),bend,top,.16f,.14f);
-  Collider((root+bend)*.5f,Quaternion.FromToRotation(U,bend-root),V(.33f,(bend-root).magnitude,.33f));
-  for(int j=0;j<15;j++){
-   float a=j*2.4f+s;
+  Vector3 root=At(s,x), top=root+V(Range(-1.1f,1.1f),Range(6.8f,10.4f),Range(-1.1f,1.1f));
+  Vector3 bend1=Vector3.Lerp(root,top,.35f)+R*.18f;
+  Vector3 bend2=Vector3.Lerp(root,top,.70f)+R*.24f;
+  Tube(M("6E5540"),root,bend1,.25f,.19f,7);
+  Tube(M("79624D"),bend1,bend2,.19f,.16f,7);
+  Tube(M("79624D"),bend2,top,.16f,.13f,7);
+  Collider((root+bend2)*.5f,Quaternion.FromToRotation(U,bend2-root),V(.34f,(bend2-root).magnitude,.34f));
+  int fronds=s<768?18:14;
+  for(int j=0;j<fronds;j++){
+   float a=j*(Mathf.PI*2f/fronds)+s*.7f;
    Vector3 f=V(Mathf.Sin(a),0,Mathf.Cos(a)),right=Vector3.Cross(U,f);
-   float lift=Range(1,3.7f),span=Range(2.2f,3.7f);
+   float lift=Range(1.0f,3.6f),span=Range(2.3f,3.8f);
    Buffer leaf=M(j%3==0?"698046":j%3==1?"415F35":"334D2D");
    Vector3 last=top;
    for(int k=1;k<=7;k++){
     float t=k/7f;
     Vector3 next=top+f*(span*t)+U*(lift*t-3*t*t);
-    float width=.42f*Mathf.Sin(t*2.95f);
+    float width=.43f*Mathf.Sin(t*2.95f);
     for(int sign=-1;sign<=1;sign+=2){
      Vector3 flap=right*sign*width+f*.34f-U*.18f;
      Vector3 edgeA=last+flap,edgeB=next+flap*.86f;
@@ -351,31 +361,38 @@ new Vector3(-696.451f,0,3255.351f),
  static void Lamp(float s){
   Vector3 bottom=At(s,-10.7f),top=bottom+U*8.2f,f=Rot(s)*R;
   Buffer metal=M("42454A");
-  Tube(metal,bottom,top,.095f,.047f);
-  Tube(metal,bottom,bottom+.7f*U,.18f,.12f);
+  Tube(metal,bottom,top,.095f,.047f,7);
+  Tube(metal,bottom,bottom+.7f*U,.18f,.12f,7);
   Collider(bottom+U*2,Quaternion.identity,V(.2f,4,.2f));
   for(int sign=-1;sign<=1;sign+=2){
-   Vector3 tip=top+U*.8f+sign*f*1.85f;
-   Tube(metal,top,tip,.05f,.04f);
+   Vector3 mid=top+U*.55f+sign*f*.95f;
+   Vector3 tip=top+U*.82f+sign*f*1.85f;
+   Tube(metal,top,mid,.052f,.045f,6);
+   Tube(metal,mid,tip,.045f,.038f,6);
    Box(metal,tip,Rot(s),1.12f,.11f,.48f);
    Box(B(G.Glow("FFD48B")),tip-U*.14f,Rot(s),.96f,.21f,.43f);
   }
  }
  static void Seat(float s){
   Quaternion q=Rot(s);Vector3 b=At(s,-19),right=q*R,f=q*F;
-  Buffer concrete=M("9A9084"),wood=M("814B2B");
-  for(int j=-1;j<=1;j+=2)Box(concrete,b+f*(.82f*j)+U*.21f,q,.55f,.42f,.13f);
+  Buffer concrete=M("9A9084"),wood=M("814B2B"),steel=M("42454A");
+  for(int j=-1;j<=1;j+=2){
+   Box(concrete,b+f*(.82f*j)+U*.21f,q,.55f,.42f,.13f);
+   Box(concrete,b+f*(1.05f*j)+U*.48f,q,.62f,.32f,.09f); // Art Deco stone armrest
+  }
   for(int j=-2;j<=2;j++)Box(wood,b+U*.45f+right*(j*.118f),q,.103f,.067f,2.2f);
   for(int j=0;j<3;j++)Box(wood,b+U*(.57f+j*.12f)+right*.282f,q,.064f,.105f,2.2f);
+  Box(steel,b+U*.43f,q,.08f,.05f,2.1f);
   Collider(b+U*.24f,q,V(.56f,.48f,2.2f));
  }
  static readonly Vector3[] arms={V(1,1,1),V(-1,-1,1),V(1,-1,-1),V(-1,1,-1)};
- static void Pod(float s,float x){
+ static void Pod(float s,float x,bool detailed){
   Vector3 a=P(s,x,Range(-.72f,-.25f)+(x+23)*.155f);
   Quaternion q=Quaternion.Euler(Range(0,360),Range(0,360),Range(0,360));
   Buffer cement=M(rand.Next(3)==1?"625F59":x<-26?"494D4D":"807E77");
-  float scale=Range(.8f,1.17f);
-  foreach(var arm in arms)Tube(cement,a,a+q*arm*(.68f*scale),.5f*scale,.295f*scale);
+  float scale=Range(.82f,1.18f);
+  int sides=detailed?8:6;
+  foreach(var arm in arms)Tube(cement,a,a+q*arm*(.68f*scale),.5f*scale,.295f*scale,sides,detailed);
  }
  static void Segment(float s,Buffer collision) {
   Buffer road=M("45464A"), paint=M("DBD9CA"), flag=M("B6A995"), grout=M("877F72"), curb=M("D19D40"), dark=M("2F3233");
@@ -403,10 +420,16 @@ new Vector3(-696.451f,0,3255.351f),
   if(s%24==0)Lamp(s+3);
   if(s%32==0)Palm(s+10,-11.55f);
   if(s%60==0&&s>0)Seat(s);
+  if(s%48==0&&s<3104){
+   // Art Deco promenade coping pillar along seawall
+   Box(grout,P(s+2,-21.9f,.55f),q,.68f,.30f,.68f);
+   Box(flag,P(s+2,-21.9f,.74f),q,.76f,.09f,.76f);
+  }
   if(s<3104){
    Box(grout,P(s+2,-22,-.87f),q,.53f,2.5f,4.09f,true);
    Box(flag,P(s+2,-22,.406f),q,.61f,.115f,4.08f);
-   for(float x=-23;x>-29;x-=1.75f)for(int j=0;j<2;j++)Pod(s+j*2+Range(0,1),x+Range(-.43f,.43f));
+   bool det=s<768;
+   for(float x=-23;x>-29;x-=1.75f)for(int j=0;j<2;j++)Pod(s+j*2+Range(0,1),x+Range(-.43f,.43f),det);
   }else{
    foreach(var surf in new[]{M("C8AC7B"),collision}){
     Strip(surf,s,s+4,-70,-22,-.68f,0);
@@ -415,11 +438,21 @@ new Vector3(-696.451f,0,3255.351f),
    if(s%48==0)Palm(s+10,-29);
   }
  }
+ static readonly List<(float s,GameObject go)> chunks=new List<(float,GameObject)>();
+ public static void Stream(Vector3 view){
+  for(int i=0;i<chunks.Count;i++){
+   float s=chunks[i].s+64f;
+   bool show=(At(s,0)-view).sqrMagnitude<900f*900f;
+   if(chunks[i].go && chunks[i].go.activeSelf!=show)chunks[i].go.SetActive(show);
+  }
+ }
  public static void Build(){
+  chunks.Clear();
   rand=new System.Random(2327);
   for(int block=0;block<Length;block+=128){
    chunk=G.Node(null,Vector3.zero);
    chunk.name="Queen's Necklace "+block;
+   chunks.Add((block,chunk.gameObject));
    Buffer collision=new Buffer();
    for(int j=block;j<Mathf.Min(block+128,Length);j+=4)Segment(j,collision);
    if(block==0||block+128>=Length){

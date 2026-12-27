@@ -1,0 +1,20 @@
+Device AMD Radeon(TM) Graphics, 1280x720, stationary cockpit (Low 720p 30fps cap), 90 frames
+FPS 29.99, worst two frames FPS 29.74, frame timing CPU ms 33.34, GPU ms 17.77
+Draw Calls Count 452.42 Count
+SetPass Calls Count 44.75 Count
+Triangles Count 998108.00 Count
+Total Used Memory 692055608.08 Bytes
+Texture Memory 29719808.00 Bytes
+GC Allocated In Frame 742.67 Bytes
+Main Thread 33312708.33 TimeNanoseconds
+Physics.Simulate 1380966.67 TimeNanoseconds
+Device AMD Radeon(TM) Graphics, 1280x720, driving coastal boulevard (Low 720p 30fps cap), 120 frames
+FPS 29.04, worst two frames FPS 9.23, frame timing CPU ms 34.43, GPU ms 15.22
+Draw Calls Count 466.33 Count
+SetPass Calls Count 39.83 Count
+Triangles Count 1008438.83 Count
+Total Used Memory 692493904.92 Bytes
+Texture Memory 29719808.00 Bytes
+GC Allocated In Frame 742.67 Bytes
+Main Thread 33314016.67 TimeNanoseconds
+Physics.Simulate 1491275.00 TimeNanoseconds
