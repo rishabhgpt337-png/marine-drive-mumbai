@@ -27,7 +27,7 @@ public class World:MonoBehaviour{
  rain=G.Node(cam.transform,new Vector3(0,6,3)).gameObject.AddComponent<ParticleSystem>();var main=rain.main;main.startLifetime=.65f;main.startSize=.025f;main.startSpeed=16;main.maxParticles=2500;var shape=rain.shape;shape.shapeType=ParticleSystemShapeType.Box;shape.scale=new Vector3(15,1,15);
  var rr=rain.GetComponent<ParticleSystemRenderer>();rr.sharedMaterial=G.M("ABBCD5");rr.renderMode=ParticleSystemRenderMode.Stretch;rr.velocityScale=.01f;
  walker=G.Node(null,Vector3.zero).gameObject.AddComponent<CharacterController>();walker.radius=.3f;walker.stepOffset=.32f;
- car=Ride.Create(false,Coast.At(61,-8),Coast.Rot(61));bike=Ride.Create(true,Coast.At(69,-8),Coast.Rot(69));
+ car=Ride.Create(false,Coast.At(61,-8),Coast.Rot(61));bike=Ride.Create(true,Coast.At(53,-8),Coast.Rot(53));
  horn=Sound(true);surf=Sound(false);surf.Play();Spawn(60);Menu(1);
  }
  void Spawn(float s){station=s;sit=false;walker.enabled=false;walker.transform.position=Coast.At(s,-16)+Vector3.up*.3f;walker.enabled=true;yaw=Coast.Rot(s).eulerAngles.y-67;pitch=3;}
@@ -97,3 +97,4 @@ public class World:MonoBehaviour{
  else {GUILayout.Label("FOV");cam.fieldOfView=GUILayout.HorizontalSlider(cam.fieldOfView,48,100);GUILayout.Label("Sensitivity");sens=GUILayout.HorizontalSlider(sens,.5f,6);foreach(int h in new[]{720,900,1080})if(B(h+"p"))Screen.SetResolution(h*16/9,h,Screen.fullScreen);}
  GUILayout.Space(12);GUILayout.Label("© OpenStreetMap contributors\nopenstreetmap.org/copyright");GUILayout.EndArea();}
 }
+

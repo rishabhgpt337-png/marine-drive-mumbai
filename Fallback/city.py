@@ -20,6 +20,7 @@ def blocked(s,x,r=.4):
     if q<8 or q>136:
         return x>76-r
     d=abs((q-8)%32-16)
+    if q>72 and q<98 and int(s//144)%2==0 and abs(q-93)<2.16+r and 11.13-r<x<12.9+r:return True
     return (d<14+r and 15.6-r<x<37.2+r) or (d<13+r and 48-r<x<75+r) or x>76-r
 
 def sign(root,tex,slot,y):
@@ -162,6 +163,8 @@ def vehicle(body,bus=False):
         box(b,(d*w*.36,-l*.5,.87),(.4,.13,.22),'f43a21').setLightOff()
         box(b,(d*w*.54,l*.21,1.19),(.28,.21,.16),body)
     box(b,(0,-l*.5,.53),(.46,.19,.16),'e7b140' if body==BLACK or bus else 'e6e2d5')
+    cyl(b,(0,0,.031),(w*1.18,l*1.13,.005),'373739')
+    cyl(b,(0,0,.035),(w*1.06,l*1.05,.002),'292a2c')
     return batch(b)
 
 def walker(root,rng):
@@ -175,6 +178,14 @@ def walker(root,rng):
     box(torso,(0,0,1.56),(.22,.26,.33),skin)
     box(torso,(0,-.03,1.69),(.24,.26,.14),BLACK)
     box(torso,(0,.13,1.55),(.06,.055,.07),skin)
+    cyl(torso,(0,0,.003),(.6,.57,.004),'988d7e')
+    if rng.random()<.28:
+        cyl(torso,(0,.04,1.754),(.3,.38,.045),shirt)
+        cyl(torso,(0,-.016,1.783),(.25,.26,.082),shirt)
+    if rng.random()<.21:
+        box(torso,(0,-.188,1.16),(.34,.18,.49),trouser)
+        for side in (-.15,.15):
+            box(torso,(side,.116,1.29),(.045,.06,.348),trouser)
     batch(torso)
     limbs=[]
     for d in (-1,1):
@@ -187,3 +198,103 @@ def walker(root,rng):
         limbs.extend((batch(arm),batch(leg)))
     tr.setScale(rng.uniform(.9,1.07))
     return tr,limbs
+
+def build(parent):
+    rng=random.Random(871)
+    texpath=Path(__file__).with_name('shops.png')
+    texture=TexturePool.loadTexture(Filename.fromOsSpecific(str(texpath))) if texpath.is_file() else None
+    if texture: texture.setMinfilter(SamplerState.FTLinearMipmapLinear)
+    blocks=[frontage(seed,texture) for seed in range(10)]
+    towers=[tower(seed) for seed in range(10)]
+    junction=crossing()
+    stop=NodePath('Seaward bus stop')
+    for y in (-1.98,1.98):
+        cyl(stop,(0,y,1.35),(.11,.11,2.7),GREY)
+        cyl(stop,(-1.5,y,1.35),(.11,.11,2.7),GREY)
+    box(stop,(-.75,0,2.71),(1.95,4.36,.19),'b63823')
+    box(stop,(-.75,0,2.87),(1.85,4.21,.12),'ebbd62')
+    box(stop,(0,0,1.41),(.12,3.92,1.9),'465963')
+    box(stop,(-.37,0,.53),(.59,3.89,.13),'b6b5b1')
+    batch(stop)
+    wall=NodePath('Service wall')
+    box(wall,(66.8,0,.8),(.54,32.48,1.61),'877762')
+    box(wall,(66.8,0,1.66),(.75,32.48,.16),'dbcfb6')
+    batch(wall)
+    district=node(parent)
+    district.setName('Marine Lines')
+    detail=[]
+    lamps=node(parent)
+    lamps.setLightOff()
+    for i in range(int(length/144)+1):
+        if i:
+            p=node(district,at(144*i,10))
+            p.setH(heading(144*i))
+            junction.instanceTo(p)
+        for j in range(4):
+            s=144*i+24+32*j
+            if s+14>length:break
+            row=node(district,at(s,10)); row.setH(heading(s))
+            light=node(lamps,at(s,10)); light.setH(heading(s))
+            f=node(row)
+            wall.instanceTo(row)
+            if j==2 and i%2==0:stop.instanceTo(node(f,(2.76,5,.1)))
+            a,b,c=blocks[(7*i+3*j)%len(blocks)]
+            a.instanceTo(row); b.instanceTo(f); c.instanceTo(light)
+            t=node(row); u=node(light)
+            for tr in (t,u):tr.setSz(1 if s<770 else .47+(i+j)%4*.077)
+            m,n=rng.choice(towers);m.instanceTo(t);n.instanceTo(u)
+            detail.append((s,row,f,light))
+            box(district,at(s,27,.048),(33.99,31.97,.09),'9c9b90').setH(heading(s))
+            box(district,at(s,10.28,.097),(.55,31.99,.19),'c9c7b7').setH(heading(s))
+    models=[vehicle(c,c=='af3429') for c in [BLACK,BLACK,'af3429','d8d7cd','36576a','99332a','919fa8']]
+    traffic=[]
+    for direction in (-1,1):
+        for i in range(int(length/80)):
+            tr=node(parent)
+            idx=rng.randrange(len(models));models[idx].instanceTo(tr)
+            traffic.append([tr,i*80+rng.uniform(0,22),direction,4.6 if idx==2 else 2.16,0])
+    crowd=[]
+    for i in range(int(length/24)):
+        tr,limbs=walker(parent,rng)
+        crowd.append([tr,limbs,rng.uniform(0,length),rng.uniform(-16.93,-13.2),rng.choice((-1,1))*rng.uniform(.95,1.68)])
+    last=[-9999]
+    def update(dt,s,night):
+        lamps.setColorScale(.21+.86*night,.28+.77*night,.43+.59*night,1)
+        if abs(last[0]-s)>6:
+            for d,row,f,light in detail:
+                if abs(d-s)<790:row.show();light.show()
+                else:row.hide();light.hide()
+                if abs(d-s)<125:f.show()
+                else:f.hide()
+            last[0]=s
+        base=getattr(builtins,'base',None)
+        cam=base.cam.getPos(parent) if base and base.cam else None
+        for car in traffic:
+            tr,d,direction,half,v=car
+            cruise=12.6 if direction==1 else 11.3
+            if abs(d-s)>390:
+                tr.hide();car[1]=(d+direction*cruise*dt)%length; car[4]=cruise
+                continue
+            target=cruise
+            p=at(d,-4.95*direction)
+            if cam is not None and abs(s-d)<32 and (s-d)*direction>-1:
+                front=at(s,-4.95*direction)
+                if (front-cam).lengthSquared()<13:
+                    target=min(target,max(0,(abs(s-d)-half-3)*.85))
+            for other in traffic:
+                if other[2]!=direction:continue
+                ahead=(other[1]-d)*direction
+                if 0<ahead<24:
+                    target=min(target,max(0,(ahead-half-other[3]-2)*1.15))
+            v=max(v-9*dt,min(target,v+2.9*dt))
+            car[4]=v; car[1]=(d+direction*v*dt)%length
+            tr.show();tr.setPos(p);tr.setH(heading(d)+(180 if direction<0 else 0))
+        for person in crowd:
+            tr,limbs,d,x,v=person
+            person[2]=(d+v*dt)%length
+            if abs(s-d)>109:tr.hide();continue
+            tr.show();tr.setPos(at(d,x,.022));tr.setH(heading(d)+(180 if v<0 else 0))
+            swing=24*sin(d*4.15)
+            for limb,angle in zip(limbs,[swing,-swing,-swing,swing]):limb.setP(angle)
+    update(0,60,0)
+    return update

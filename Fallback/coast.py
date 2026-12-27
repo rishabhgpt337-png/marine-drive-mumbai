@@ -12,7 +12,9 @@ Y=Vec3(0,1,0)
 class Mesh:
     def __init__(self,name):
         self.name=name
-        self.data=GeomVertexData(name,GeomVertexFormat.getV3n3c4(),Geom.UHStatic)
+        fmt=GeomVertexFormat.getV3n3c4t2() if name=='road' else GeomVertexFormat.getV3n3c4()
+        self.data=GeomVertexData(name,fmt,Geom.UHStatic)
+        self.uv=GeomVertexWriter(self.data,'texcoord') if name=='road' else None
         self.v,self.n,self.c=(GeomVertexWriter(self.data,k) for k in ('vertex','normal','color'))
         self.tr=GeomTriangles(Geom.UHStatic)
     def face(self,c,a,b,d,e=None):
@@ -44,6 +46,8 @@ class Mesh:
             prev=f
     def strip(self,c,s,t,l,r,z=0,h=None):
         if h is None:h=z
+        if self.uv is not None:
+            for x,y in [(l,s),(r,s),(r,t),(l,t)]:self.uv.addData2(x,y)
         self.face(c,at(s,l,z),at(s,r,h),at(t,r,h),at(t,l,z))
     def finish(self,parent):
         g=Geom(self.data)
@@ -159,6 +163,8 @@ def road_details(m,s):
 def build(parent):
     rng=Random(231)
     models=pods()
+    surfaces=node(parent)
+    surfaces.setName('paved-surfaces')
     bulbs=[]
     for block in range(0,int(length),128):
         m=Mesh('promenade')
@@ -168,7 +174,7 @@ def build(parent):
         for s in range(block,min(block+128,int(length)),4):
             road_details(m,s)
             road.strip('48484A',s,s+4,-10,80)
-            m.strip('B7AA99',s,s+4,-22,-10)
+            road.strip('B7AA99',s,s+4,-22,-10)
             for k in range(-21,-10,2):
                 m.strip('948677',s,s+4,k,k+.025,.004)
             for k in range(4):
@@ -212,8 +218,9 @@ def build(parent):
             for i in range(-20,80,4):
                 m.box('D19D40' if i%8==0 else '303132',at(s,i,.51),4.01,.75,1.02,tangent(s))
         m.finish(parent)
-        road.finish(parent).setTag('surface','road')
+        road.finish(surfaces).setTag('surface','road')
         bulbs.append(glow.finish(parent))
         if rocks.getNumChildren():batch(rocks)
     return bulbs
+
 
