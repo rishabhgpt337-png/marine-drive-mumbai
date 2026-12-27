@@ -129,6 +129,8 @@ window.addEventListener('keydown',e=>{
  if(k==='KeyF'&&(ride||nearby()))interact();
  if(k==='KeyE'&&!ride)interact();
  if(k==='KeyR'){if(ride){reset(ride,s);yaw=0;pitch=-.14}else travel(clamp(s,6,length-6))}
+ if(ride&&(k==='KeyQ'||k==='KeyE')){const n=k==='KeyQ'?-1:1;ride.indicator=ride.indicator===n?0:n}
+ if(ride&&k==='KeyV')ride.wipers=!ride.wipers;
  if(k==='KeyI'&&ride)ride.on=!ride.on;
  if(k==='KeyL'&&ride)ride.lights=!ride.lights;
  if(k==='Space'&&!ride&&!sitting&&Math.abs(vy)<.01)vy=4.6;
@@ -138,12 +140,12 @@ window.addEventListener('keyup',e=>keys.delete(e.code));
 window.addEventListener('blur',()=>{keys.clear();if(!mode)menu()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();mix(0)}});
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&!mode)menu()});
-let drag=null;
-canvas.onpointerdown=e=>{if(mode)return;drag=e.pointerId;canvas.setPointerCapture(drag);if(e.pointerType==='mouse'&&!document.pointerLockElement)resume()};
+let drag=null,lastX=0,lastY=0;
+canvas.onpointerdown=e=>{if(mode)return;drag=e.pointerId;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(drag);if(e.pointerType==='mouse'&&!document.pointerLockElement)resume()};
 canvas.onlostpointercapture=()=>drag=null;
 document.addEventListener('pointermove',e=>{
  if(mode||(!document.pointerLockElement&&drag!==e.pointerId))return;
- const f=e.pointerType==='touch'?.006:.00225;yaw-=e.movementX*f;pitch=clamp(pitch-e.movementY*f,-1.43,1.43)
+ const touch=e.pointerType==='touch',f=touch?.006:.00225; yaw-=(touch?e.clientX-lastX:e.movementX)*f; pitch=clamp(pitch-(touch?e.clientY-lastY:e.movementY)*f,-1.43,1.43); lastX=e.clientX;lastY=e.clientY
 });
 for(const b of document.querySelectorAll('[data-k]')){
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.k)};
@@ -203,7 +205,7 @@ function frame(ms){
  let msg='';
  for(const r of rides){
   const active=r===ride,gear=r.speed<-.5?-1:Math.min(6,1+Math.floor(Math.abs(r.speed)/36)),rpm=r.on?Math.floor((r.bike?1450:850)+Math.abs(r.speed)*(r.bike?246:154)/Math.max(gear,1)):0;
-  r.update({active,speed:r.speed,rpm,gear,steer:r.steer,night,rain,time,brake:r.brake,lights:r.lights||night>.45});
+  r.update({active,speed:r.speed,rpm,gear,steer:r.steer,night,rain,time,brake:r.brake,indicator:r.indicator,wipers:r.wipers,lights:r.lights||night>.45});
   if(active){mix(rpm);msg=r.on?Math.round(Math.abs(r.speed))+' km/h    ·    '+(gear<0?'R':'D'+gear)+'    ·    '+rpm+' rpm':'I  ·  Start engine'}
  }
  if(!ride){mix(0);msg=sitting?'E  ·  Stand':seat()?'E  ·  Sit facing the sea':nearby()?'F  ·  Enter vehicle':matchMedia('(pointer:coarse)').matches?'Swipe to look':'WASD  ·  Move     /     Tab  ·  Vehicles'}

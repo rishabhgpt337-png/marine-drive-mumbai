@@ -26,8 +26,8 @@ footer{margin:20px 0 4px;opacity:.74}
 #touch{display:none;bottom:4%;width:100%;padding:0 3%;justify-content:space-between;pointer-events:none}
 #touch button{background:#071729ad;padding:14px;pointer-events:auto;font-size:20px;margin:2px}
 [hidden]{display:none!important}
-@media(pointer:coarse),(max-width:740px){#touch{display:flex}#hud{bottom:115px;font-size:12px}#status{font-size:12px}#panel button{padding:9px}#panel{padding-bottom:12px}#tools button{font-size:12px;padding:10px}#menu{background:linear-gradient(90deg,#061829eb,#07152244)}small{margin-bottom:15px}}
-@media(max-height:520px){#menu{padding:2vh 4vw}#panel{width:310px}#panel button{padding:6px;font-size:14px}footer{margin:6px 0}small{margin-bottom:8px}h1{font-size:21px}}
+@media(pointer:coarse),(max-width:740px){#touch{display:flex}#hud{bottom:95px;font-size:12px}#status{font-size:12px}#panel button{padding:9px}#panel{padding-bottom:12px}#tools button{font-size:12px;padding:10px}#menu{background:linear-gradient(90deg,#061829eb,#07152244)}small{margin-bottom:15px}}
+@media(max-height:520px){#hud{bottom:7%;font-size:12px}#menu{padding:2vh 4vw}#panel{width:310px}#panel button{padding:6px;font-size:14px}footer{margin:6px 0}small{margin-bottom:8px}h1{font-size:21px}}
 </style></head>
 <body>
 <canvas id="view"></canvas>
@@ -37,4 +37,5 @@ footer{margin:20px 0 4px;opacity:.74}
 <div id="loading"><div><h1>MARINE DRIVE</h1><small id="progress">LOADING MUMBAI…</small></div></div>
 <script type="module">import('./main.js').catch(e=>{console.error(e);document.querySelector('#progress').textContent='Could not load the game. Try a WebGL 2 browser and refresh. '+e.message})</script>
 </body></html>
+
 
