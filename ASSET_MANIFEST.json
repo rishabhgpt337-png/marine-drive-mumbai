@@ -1,0 +1,547 @@
+{
+  "project": "Marine Drive — Mumbai",
+  "notes": "Null source URLs denote local generation. Null counts and resolutions denote unmeasured or inapplicable values. Panda3D triangle counts are SceneGraphAnalyzer.getNumTris() measurements at construction, before culling, independent of the Unity project. Paths are relative to project root.",
+  "notices": "Documentation/LICENSES.md",
+  "assets": [
+    {
+      "name": "OpenStreetMap road tags and derived alignment",
+      "source_url": "https://api.openstreetmap.org/api/0.6/map?bbox=72.809,18.921,72.827,18.960",
+      "author": "OpenStreetMap contributors / local projection",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+      "local_files": [
+        "GIS/source.csv",
+        "GIS/centerline.csv",
+        "GIS/project.py",
+        "UnityProject/Assets/Scripts/Coast.cs"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "16 m sampling, 241 points. Database terms apply to geographic data only."
+    },
+    {
+      "name": "Unity coastal geometry, street furniture and palms",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "UnityProject/Assets/Scripts/Coast.cs",
+        "UnityProject/Assets/Scripts/G.cs"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Runtime procedural meshes. Alignment from GIS/centerline.csv."
+    },
+    {
+      "name": "Unity city, traffic, lights and pedestrians",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "UnityProject/Assets/Scripts/City.cs"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Shared atlas and combined geometry with distance culling."
+    },
+    {
+      "name": "Unity original coupe and motorcycle",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "UnityProject/Assets/Scripts/Ride.cs"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Runtime primitives, shared materials."
+    },
+    {
+      "name": "Unity water and atmospheric lighting",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "UnityProject/Assets/Resources/Sea.shader",
+        "UnityProject/Assets/Scripts/World.cs",
+        "UnityProject/Assets/Resources/MumbaiSky.shader"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Runtime shader and procedural lighting."
+    },
+    {
+      "name": "Unity procedural asphalt",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "UnityProject/Assets/Scripts/G.cs"
+      ],
+      "texture_resolution": [
+        256,
+        256
+      ],
+      "triangle_count": null,
+      "optimization": "Generated grain and shared material."
+    },
+    {
+      "name": "CityAtlas bilingual signage",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "UnityProject/Assets/Resources/CityAtlas.png",
+        "Blender/atlas.ps1"
+      ],
+      "texture_resolution": [
+        1024,
+        1024
+      ],
+      "triangle_count": null,
+      "optimization": "Rasterized system lettering packed into one texture. No font file supplied."
+    },
+    {
+      "name": "shops bilingual signage",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/shops.png",
+        "Blender/atlas.ps1"
+      ],
+      "texture_resolution": [
+        1024,
+        512
+      ],
+      "triangle_count": null,
+      "optimization": "Rasterized system lettering packed into one texture. No font file supplied."
+    },
+    {
+      "name": "Editable apartment, office and road vehicle templates",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Blender/MarineLines.blend",
+        "Blender/templates.json",
+        "Blender/build_source.py",
+        "Blender/export_city.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Compiled from project geometry recipes. Separately editable meshes; source reference only."
+    },
+    {
+      "name": "Kestrel GT coupe",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/garage.py",
+        "Fallback/drive.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": 13310,
+      "optimization": "Panda3D combined geometry with articulated parts."
+    },
+    {
+      "name": "Krait 1000 supersport",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/garage.py",
+        "Fallback/drive.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": 8672,
+      "optimization": "Panda3D combined geometry with articulated parts."
+    },
+    {
+      "name": "Waterfront city, traffic, walkers, buses, taxis and streets",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/city.py",
+        "Fallback/geo.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": 880000,
+      "optimization": "Panda3D repeated instances, distance culling and batched meshes. Count covers all placed instances."
+    },
+    {
+      "name": "Coastal boulevard, promenade, streetlights, vegetation and shore protection",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/coast.py",
+        "Fallback/geo.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": 692769,
+      "optimization": "Chunked and flattened Panda3D meshes using OSM-derived alignment."
+    },
+    {
+      "name": "Sky and water",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/sky.frag",
+        "Fallback/air.py",
+        "Fallback/bay.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Fullscreen GLSL shader."
+    },
+    {
+      "name": "Road wetness, grain and lamp halos",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/pavement.py"
+      ],
+      "texture_resolution": [
+        256,
+        256
+      ],
+      "triangle_count": null,
+      "optimization": "Single-channel mipmapped texture and batched lamp halos."
+    },
+    {
+      "name": "Interface and map",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/interface.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Engine text and procedural map lines. Alignment from GIS/centerline.csv."
+    },
+    {
+      "name": "bikehi sound effect",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/sfx/bikehi.wav",
+        "Fallback/sound.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Synthesized PCM, baked offline.",
+      "audio": {
+        "sample_rate_hz": 24000,
+        "channels": 1,
+        "bits": 16,
+        "frames": 48000
+      }
+    },
+    {
+      "name": "bikelo sound effect",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/sfx/bikelo.wav",
+        "Fallback/sound.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Synthesized PCM, baked offline.",
+      "audio": {
+        "sample_rate_hz": 24000,
+        "channels": 1,
+        "bits": 16,
+        "frames": 48000
+      }
+    },
+    {
+      "name": "breeze sound effect",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/sfx/breeze.wav",
+        "Fallback/sound.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Synthesized PCM, baked offline.",
+      "audio": {
+        "sample_rate_hz": 24000,
+        "channels": 1,
+        "bits": 16,
+        "frames": 312000
+      }
+    },
+    {
+      "name": "gthi sound effect",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/sfx/gthi.wav",
+        "Fallback/sound.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Synthesized PCM, baked offline.",
+      "audio": {
+        "sample_rate_hz": 24000,
+        "channels": 1,
+        "bits": 16,
+        "frames": 48000
+      }
+    },
+    {
+      "name": "gtlo sound effect",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/sfx/gtlo.wav",
+        "Fallback/sound.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Synthesized PCM, baked offline.",
+      "audio": {
+        "sample_rate_hz": 24000,
+        "channels": 1,
+        "bits": 16,
+        "frames": 48000
+      }
+    },
+    {
+      "name": "horn sound effect",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/sfx/horn.wav",
+        "Fallback/sound.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Synthesized PCM, baked offline.",
+      "audio": {
+        "sample_rate_hz": 24000,
+        "channels": 1,
+        "bits": 16,
+        "frames": 48000
+      }
+    },
+    {
+      "name": "rain sound effect",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/sfx/rain.wav",
+        "Fallback/sound.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Synthesized PCM, baked offline.",
+      "audio": {
+        "sample_rate_hz": 24000,
+        "channels": 1,
+        "bits": 16,
+        "frames": 264000
+      }
+    },
+    {
+      "name": "road sound effect",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/sfx/road.wav",
+        "Fallback/sound.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Synthesized PCM, baked offline.",
+      "audio": {
+        "sample_rate_hz": 24000,
+        "channels": 1,
+        "bits": 16,
+        "frames": 72000
+      }
+    },
+    {
+      "name": "step0 sound effect",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/sfx/step0.wav",
+        "Fallback/sound.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Synthesized PCM, baked offline.",
+      "audio": {
+        "sample_rate_hz": 24000,
+        "channels": 1,
+        "bits": 16,
+        "frames": 6480
+      }
+    },
+    {
+      "name": "step1 sound effect",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/sfx/step1.wav",
+        "Fallback/sound.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Synthesized PCM, baked offline.",
+      "audio": {
+        "sample_rate_hz": 24000,
+        "channels": 1,
+        "bits": 16,
+        "frames": 6480
+      }
+    },
+    {
+      "name": "step2 sound effect",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/sfx/step2.wav",
+        "Fallback/sound.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Synthesized PCM, baked offline.",
+      "audio": {
+        "sample_rate_hz": 24000,
+        "channels": 1,
+        "bits": 16,
+        "frames": 6480
+      }
+    },
+    {
+      "name": "surf sound effect",
+      "source_url": null,
+      "author": "Marine Drive Mumbai project, generated locally",
+      "license": "Original project material. No separate public license assigned.",
+      "attribution": "See Documentation/LICENSES.md",
+      "local_files": [
+        "Fallback/sfx/surf.wav",
+        "Fallback/sound.py"
+      ],
+      "texture_resolution": null,
+      "triangle_count": null,
+      "optimization": "Synthesized PCM, baked offline.",
+      "audio": {
+        "sample_rate_hz": 24000,
+        "channels": 1,
+        "bits": 16,
+        "frames": 456000
+      }
+    }
+  ],
+  "runtime_dependencies": [
+    {
+      "name": "CPython 3.12.10",
+      "source_url": "https://www.python.org/",
+      "local_files": [
+        "Builds/Windows/_internal/python312.dll",
+        "Builds/Windows/_internal/base_library.zip"
+      ],
+      "notice": "Documentation/LICENSES.md"
+    },
+    {
+      "name": "Panda3D 1.10.16",
+      "source_url": "https://www.panda3d.org/",
+      "local_files": [
+        "Builds/Windows/_internal/panda3d/libpanda.dll",
+        "Builds/Windows/_internal/panda3d/libpandagl.dll"
+      ],
+      "notice": "Documentation/LICENSES.md"
+    },
+    {
+      "name": "Panda3D Bullet",
+      "source_url": "https://pybullet.org/",
+      "local_files": [
+        "Builds/Windows/_internal/panda3d/libpandabullet.dll"
+      ],
+      "notice": "Documentation/LICENSES.md"
+    },
+    {
+      "name": "Panda3D OpenAL",
+      "source_url": "https://openal-soft.org/",
+      "local_files": [
+        "Builds/Windows/_internal/panda3d/libp3openal_audio.dll"
+      ],
+      "notice": "Documentation/LICENSES.md"
+    },
+    {
+      "name": "NVIDIA Cg 3.1.0013",
+      "source_url": "https://developer.nvidia.com/cg-toolkit",
+      "local_files": [
+        "Builds/Windows/_internal/panda3d/cg.dll",
+        "Builds/Windows/_internal/panda3d/cgGL.dll"
+      ],
+      "notice": "Documentation/LICENSES.md"
+    },
+    {
+      "name": "OpenSSL 3.0.16",
+      "source_url": "https://openssl.org/",
+      "local_files": [
+        "Builds/Windows/_internal/libcrypto-3.dll"
+      ],
+      "notice": "Documentation/LICENSES.md"
+    },
+    {
+      "name": "Windows runtime",
+      "source_url": "https://www.microsoft.com/",
+      "local_files": [
+        "Builds/Windows/_internal/VCRUNTIME140.dll",
+        "Builds/Windows/_internal/ucrtbase.dll",
+        "Builds/Windows/_internal/panda3d/MSVCP140.dll"
+      ],
+      "notice": "Documentation/LICENSES.md"
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 in vec2 uv;
 out vec4 frag;
 uniform vec3 forward,rightv,upv,eye,sun,zen,horizon;
+uniform vec4 coast;
+uniform float beach;
 uniform float tm,night,rain;
 float hash(vec2 p){vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float n(vec2 p){vec2 a=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(a),hash(a+vec2(1,0)),f.x),mix(hash(a+vec2(0,1)),hash(a+1.),f.x),f.y);}
@@ -19,7 +21,7 @@ vec2 q=d.xy/(h+.06);
 float c=fb(q*vec2(1.2,2.2)+vec2(t*.009,0.));
 sky=mix(sky,mix(horizon,vec3(.41,.44,.52),.38)*(.65+c*.48),smoothstep(.45-rain*.27,.74,c)*.58);
 sky+=night*step(.9984,hash(floor(q*240.)))*smoothstep(.1,.4,h);
-sky+=vec3(1.,.91,.65)*smoothstep(.99989,.99994,a)*(1.-rain);
+sky+=mix(vec3(1.,.91,.65),vec3(.83,.9,1.),night)*smoothstep(.99989,.99994,a)*(1.-rain);
 frag=vec4(sky,1.);return;}
 float dist=(eye.z+1.)/h;
 vec2 p=eye.xy+dist*d.xy;
@@ -34,6 +36,11 @@ vec3 ref=reflect(d,norm);
 float glint=max(0.,dot(ref,sun));
 vec3 water=mix(vec3(.055,.19,.215)*(1.-night*.78),sky,.14+fres*.54+rip*.29);
 water+=warm*(pow(glint,230.)*.6+pow(glint,1400.)*1.5)*(1.-rain);
+float off=-dot(p-coast.xy,coast.zw);
+float run=sin(t*1.52+n(p*.17)*3.)*1.6;
+float depth=off-mix(28.,76.,beach)-run;
+float foam=(1.-smoothstep(.4,4.,abs(depth+rip*3.)))*smoothstep(-.12,.16,rip2+.1*swell);
+water=mix(water,vec3(.85,.88,.87)*(1.-.7*night),foam*.8*(1.-smoothstep(35.,90.,dist)));
 water+=smoothstep(.31,.49,rip+.16*swell)*.45*(1.-night*.8);
 frag=vec4(mix(water,horizon,smoothstep(170.,1750.,dist)),1.);
 }

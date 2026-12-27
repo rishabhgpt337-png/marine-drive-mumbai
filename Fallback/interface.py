@@ -10,6 +10,15 @@ class UI:
   self.top=self.text('',-1.64,.88,.041,white,b.aspect2d)
   self.perf=self.text('',1.62,.88,.04,gold,b.aspect2d,TextNode.ARight)
   self.sheet=0
+  self.mini=node(b.aspect2d,(1.46,0,-.62))
+  plate=CardMaker('route');plate.setFrame(-.23,.23,-.28,.28)
+  card=self.mini.attachNewNode(plate.generate());card.setTransparency(True);card.setColor(.02,.06,.08,.73)
+  self.loc=self.text('•',0,0,.081,gold,self.mini,TextNode.ACenter)
+  self.goal=self.text('•',0,0,.075,(.2,1,.9,1),self.mini,TextNode.ACenter)
+  self.guidance=self.text('',0,-.238,.038,white,self.mini,TextNode.ACenter)
+  lines=LineSegs();lines.setThickness(2);lines.setColor(.89,.9,.91,1)
+  for i,p in enumerate(pts):(lines.drawTo if i else lines.moveTo)(p.x*.000115,0,-.162+p.y*.000115)
+  self.mini.attachNewNode(lines.create())
  def text(self,t,x,y,size,c=white,root=None,align=TextNode.ALeft):
   return OnscreenText(text=t,parent=root or self.root,pos=(x,y),scale=size,fg=c,shadow=(0,0,0,.6),shadowOffset=(.03,.04),align=align,mayChange=True)
  def act(self,f):
@@ -67,4 +76,13 @@ class UI:
    elif b.nearRide():msg='F    Enter '+b.nearRide().r.getName()
    elif b.nearSeat():msg='E    Sit facing the sea'
    else:msg='Tab    Vehicles       T    Time       M    Map       Esc    Menu'
+  if self.sheet or b.photo or not b.hud or not b.mapvisible or not (r or b.target):self.mini.hide()
+  else:
+   self.mini.show();p=center(b.s);self.loc.setPos(p.x*.000115,-.187+p.y*.000115)
+   self.goal.hide();text='G    Route'
+   if b.target:
+    p=center(b.target);self.goal.show();self.goal.setPos(p.x*.000115,-.185+p.y*.000115)
+    diff=b.target-b.s
+    text=('N' if diff>0 else 'S')+'   %.2f km'%(abs(diff)/1000) if abs(diff)>15 else 'Arrived'
+   self.guidance.setText(text)
   self.hud.setText(msg)

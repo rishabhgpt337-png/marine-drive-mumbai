@@ -24,6 +24,8 @@ uniform sampler2D grain;
 uniform vec3 viewPos,lightCol,hazeCol;
 uniform vec4 car,bike;
 uniform float dark,water;
+uniform vec2 beams;
+float cone(vec4 pose){vec2 off=pos.xy-pose.xy;float front=dot(off,pose.zw);float lateral=abs(dot(off,vec2(-pose.w,pose.z)));return smoothstep(.6,3.,front)*(1.-smoothstep(9.,39.,front))*(1.-smoothstep(.16,.48,lateral/max(1.,front)));}
 out vec4 result;
 float shadow(vec4 pose,vec2 radius){
  vec2 d=pos.xy-pose.xy;
@@ -52,6 +54,7 @@ void main(){
  lamp.x*=.87;
  float pool=exp(-.022*dot(lamp,lamp));
  vec3 illum=lightCol+dark*pool*vec3(.88,.57,.265);
+ illum+=vec3(.72,.81,.9)*(beams.x*cone(car)+beams.y*cone(bike));
  vec3 col=base*illum;
  float wetness=water*clamp(.6+broad*.65+slope*.55,.08,1.);
  float grazing=pow(1.-clamp(eye.z,0.,1.),3.);
@@ -127,6 +130,7 @@ def update(b):
     s('lightCol',b.fill.getColor().getXyz()+b.sun.getColor().getXyz()*max(0,-b.sun.getDirection().z))
     s('dark',float(b.night))
     s('water',float(b.rain))
+    s('beams',float(b.rides[0].lights or b.night>.5),float(b.rides[1].lights or b.night>.5))
     for key,r in zip(('car','bike'),b.rides):
         p=r.root.getPos()
         d=r.root.getQuat().getForward()

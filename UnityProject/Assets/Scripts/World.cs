@@ -18,7 +18,7 @@ public class World:MonoBehaviour{
  void Start(){
  Application.targetFrameRate=60;QualitySettings.vSyncCount=0;
  cam=G.Node(null,Vector3.zero).gameObject.AddComponent<Camera>();cam.tag="MainCamera";cam.gameObject.AddComponent<AudioListener>();cam.nearClipPlane=.035f;cam.farClipPlane=1650;cam.fieldOfView=70;
- cam.clearFlags=CameraClearFlags.SolidColor;
+ cam.clearFlags=CameraClearFlags.Skybox;RenderSettings.skybox=new Material(Resources.Load<Shader>("MumbaiSky"));
  sun=G.Node(null,Vector3.zero).gameObject.AddComponent<Light>();sun.type=LightType.Directional;sun.shadows=LightShadows.Soft;
  RenderSettings.fog=true;RenderSettings.fogMode=FogMode.Exponential;RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;
  Coast.Build();gameObject.AddComponent<City>();
@@ -27,8 +27,8 @@ public class World:MonoBehaviour{
  rain=G.Node(cam.transform,new Vector3(0,6,3)).gameObject.AddComponent<ParticleSystem>();var main=rain.main;main.startLifetime=.65f;main.startSize=.025f;main.startSpeed=16;main.maxParticles=2500;var shape=rain.shape;shape.shapeType=ParticleSystemShapeType.Box;shape.scale=new Vector3(15,1,15);
  var rr=rain.GetComponent<ParticleSystemRenderer>();rr.sharedMaterial=G.M("ABBCD5");rr.renderMode=ParticleSystemRenderMode.Stretch;rr.velocityScale=.01f;
  walker=G.Node(null,Vector3.zero).gameObject.AddComponent<CharacterController>();walker.radius=.3f;walker.stepOffset=.32f;
- car=Ride.Create(false,Coast.At(61,-8),Coast.Rot(61));bike=Ride.Create(true,Coast.At(53,-8),Coast.Rot(53));
- horn=Sound(true);surf=Sound(false);surf.Play();Spawn(60);Menu(1);
+ car=Ride.Create(false,Coast.At(61,-8),Coast.Rot(61));bike=Ride.Create(true,Coast.At(53,-2),Coast.Rot(53));
+ horn=Sound(true);surf=Sound(false);surf.Play();Spawn(60);yaw=-96;Menu(1);
  }
  void Spawn(float s){station=s;sit=false;walker.enabled=false;walker.transform.position=Coast.At(s,-16)+Vector3.up*.3f;walker.enabled=true;yaw=Coast.Rot(s).eulerAngles.y-67;pitch=3;}
  void Menu(int i){panel=i;paused=i!=0;Time.timeScale=paused?0:1;Cursor.lockState=paused?CursorLockMode.None:CursorLockMode.Locked;Cursor.visible=paused;}
@@ -57,13 +57,13 @@ public class World:MonoBehaviour{
  if(ride){if(Abs(ride.speed)<6)Mount(null);}
  else {var p=walker.transform.position;float a=Vector3.Distance(p,car.transform.position),b=Vector3.Distance(p,bike.transform.position);if(Min(a,b)<4)Mount(a<b?car:bike);}}
  if(ride){
- if(Key(KeyCode.R)){station=Clamp(Near(ride.transform.position),8,Coast.Length-8);ride.ResetTo(Coast.At(station,-8),Coast.Rot(station));}
+ if(Key(KeyCode.R)){station=Clamp(Near(ride.transform.position),8,Coast.Length-8);ride.ResetTo(Coast.At(station,ride.bike?-2:-8),Coast.Rot(station));}
  if(Input.GetKey(KeyCode.H)){if(!horn.isPlaying)horn.Play();}else horn.Stop();return;}
  horn.Stop();
  if(Key(KeyCode.R))Spawn(Clamp(Near(walker.transform.position),6,Coast.Length-6));
  if(Key(KeyCode.E)){
  if(sit)Spawn(station);
- else{station=Round(Near(walker.transform.position)/60)*60;if(Vector3.Distance(walker.transform.position,Coast.At(station,-19))<4){sit=true;walker.enabled=false;yaw=Coast.Rot(station).eulerAngles.y-90;pitch=2;}}}
+ else{station=Round(Near(walker.transform.position)/60)*60;if(Vector3.Distance(walker.transform.position,Coast.At(station,-19))<4){sit=true;walker.enabled=false;yaw=Coast.Rot(station).eulerAngles.y-118;pitch=2;}}}
  if(sit)return;
  float h=Input.GetKey(KeyCode.LeftControl)?1.15f:1.8f;walker.height=h;walker.center=Vector3.up*(h*.5f);
  if(walker.isGrounded)vy=Key(KeyCode.Space)?5:-2;
@@ -80,7 +80,7 @@ public class World:MonoBehaviour{
  cam.backgroundColor=RenderSettings.fogColor=Color.Lerp(haze,Color.gray,wet*.6f);
  RenderSettings.fogDensity=.0019f+wet*.004f;RenderSettings.ambientLight=Color.Lerp(new Color(.63f,.63f,.68f),new Color(.18f,.21f,.32f),night);
  sun.transform.rotation=Quaternion.Euler((hour-6.6f)*15,-90,0);sun.intensity=(1-night)*1.15f;sun.color=Color.Lerp(new Color(1,.65f,.39f),Color.white,Clamp01(alt*3));
- G.Shine(night);ocean.SetColor("_Sky",cam.backgroundColor);ocean.SetVector("_Sun",-sun.transform.forward);ocean.SetFloat("_Wet",wet);
+ RenderSettings.skybox.SetColor("_Haze",cam.backgroundColor);RenderSettings.skybox.SetVector("_Sun",-sun.transform.forward);RenderSettings.skybox.SetFloat("_Night",night);RenderSettings.skybox.SetFloat("_Rain",wet);G.Shine(night);ocean.SetColor("_Sky",cam.backgroundColor);ocean.SetVector("_Sun",-sun.transform.forward);ocean.SetFloat("_Wet",wet);
  var e=rain.emission;e.rateOverTime=wet*3000;rain.transform.rotation=Quaternion.Euler(90,0,0);surf.volume=ride?.18f:.7f;}
  void OnGUI(){
  GUI.skin.label.fontSize=16;GUI.skin.button.fontSize=17;

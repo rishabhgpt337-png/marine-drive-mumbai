@@ -127,7 +127,7 @@ class RearView:
         if active and self.buffer is None:self.setup()
         if not self.buffer:return
         self.elapsed+=dt
-        refresh=active and self.elapsed>=1/14
+        refresh=active and self.elapsed>=1/({720:12,900:16}.get(getattr(base,'quality',720),22))
         self.buffer.setActive(refresh)
         if not refresh:return
         self.elapsed=0

@@ -14,7 +14,7 @@ multisamples 0
 ''')
 from direct.showbase.ShowBase import ShowBase
 from panda3d.bullet import BulletWorld
-import pavement,session,air,city,coast,drive,interface
+import bay,pavement,session,air,city,coast,drive,interface
 try:from sound import Sound
 except ImportError:Sound=None
 qa='--test' in sys.argv
@@ -25,18 +25,18 @@ class Marine(ShowBase):
  def __init__(self):
   super().__init__();self.disableMouse();self.setBackgroundColor(.1,.16,.22)
   print('GPU',self.win.getGsg().getDriverRenderer())
-  self.camLens.setNearFar(.032,850);self.fov=85;self.sens=.12;self.volume=.6
+  self.camLens.setNearFar(.032,850);self.quality=720;self.fov=85;self.sens=.12;self.volume=.6
   self.keys=set();self.ride=None;self.sit=self.stats=self.photo=self.started=False;self.hud=True
-  self.clock=18.42;self.elapsed=self.rain=self.night=self.fps=self.step=0.;self.s=60
-  self.physics=BulletWorld();self.lamps=coast.build(self.render);self.city=city.build(self.render);air.setup(self);pavement.setup(self)
+  self.clock=18.42;self.elapsed=self.rain=self.night=self.fps=self.step=0.;self.s=60;self.target=None;self.mapvisible=True
+  self.physics=BulletWorld();self.lamps=coast.build(self.render);self.city=city.build(self.render);air.setup(self);pavement.setup(self);bay.setup(self)
   self.rides=[drive.Ride(self,False,61),drive.Ride(self,True,53)]
-  self.spawn(60);self.yaw=61;self.ui=interface.UI(self);self.pad=session.Pad()
+  self.spawn(60);self.yaw=99;self.ui=interface.UI(self);self.pad=session.Pad()
   self.file=out/'state.json'
   if not qa:session.restore(self,self.file)
   self.ui.menu(1);self.exitFunc=self.persist;self.nextsave=15
   self.audio=Sound(self) if Sound else None
   self.accept('wheel_up',self.zoom,[-3]);self.accept('wheel_down',self.zoom,[3])
-  for k in 'w a s d r t y h l i n v e q m p f u space shift control escape tab f3 f11 f12 enter 1 2 3 arrow_up arrow_down arrow_left arrow_right'.split():
+  for k in 'w a s d r t y h l i n v e q m p f u space shift control escape tab f3 f11 f12 g b enter 1 2 3 arrow_up arrow_down arrow_left arrow_right'.split():
    self.accept(k,self.key,[k]);self.accept(k+'-up',self.keys.discard,[k])
   self.rainfall=node(self.camera,(0,0,0));lines=LineSegs();lines.setColor(.8,.87,1,.45)
   for i in range(1500):
@@ -48,6 +48,7 @@ class Marine(ShowBase):
   if self.started and not qa:session.save(self,self.file)
  def zoom(self,x):self.fov=max(36,min(110,self.fov+x))
  def resize(self,h):
+  self.quality=h;self.camLens.setFar({720:850,900:1100,1080:1500}.get(h,1800))
   p=WindowProperties();p.setSize(h*16//9,h);self.win.requestProperties(p);self.ui.menu(0)
  def center(self):self.win.movePointer(0,self.win.getXSize()//2,self.win.getYSize()//2)
  def skytime(self,t):self.clock=t;self.ui.menu(0)
@@ -75,6 +76,8 @@ class Marine(ShowBase):
   if k=='f12':self.snap(time.strftime('%Y%m%d-%H%M%S'))
   if m==3 and k in '123':self.mount((self.rides+[None])[int(k)-1]);return
   if m:return
+  if k=='b':self.mapvisible=not self.mapvisible
+  if k=='g':self.target=None if self.target else (3540 if self.s<1800 else 60)
   if k=='u':self.hud=not self.hud
   if k=='p':
    self.photo=not self.photo;self.free=self.camera.getPos();self.angle=self.camera.getHpr()
@@ -133,6 +136,7 @@ class Marine(ShowBase):
   elif self.win.getProperties().getForeground():
    self.pad.tick(self,dt)
    if self.elapsed>self.nextsave:self.persist();self.nextsave=self.elapsed+15
+  if not qa and self.started and not self.ui.sheet and not self.win.getProperties().getForeground():self.ui.menu(1)
   self.ui.tick();pause=self.ui.sheet!=0
   if pause:self.keys.clear()
   else:self.started=True
@@ -143,7 +147,7 @@ class Marine(ShowBase):
    for r in self.rides:r.check()
   if not pause or self.frame==1:self.look(dt)
   self.s,x=nearest(self.camera.getPos());self.camLens.setFov(self.fov)
-  air.update(self,dt);pavement.update(self);self.city(0 if pause or self.photo else dt,self.s,self.night)
+  air.update(self,dt);pavement.update(self);bay.update(self);self.city(0 if pause or self.photo else dt,self.s,self.night)
   if self.rain>.03:self.rainfall.show();self.rainfall.setZ(3-(self.elapsed*16)%6);self.rainfall.setColorScale(1,1,1,self.rain)
   else:self.rainfall.hide()
   if self.audio:
@@ -156,7 +160,7 @@ class Marine(ShowBase):
   if i in [5,22,42,70,135,162,220,250,268,283,300]:
    name=['Menu','Promenade','Sunset','Cockpit','Road','Motorcycle','Ride','Night','Rain','Chowpatty','Nariman'][[5,22,42,70,135,162,220,250,268,283,300].index(i)]
    self.snap(name);print(i,name,self.camera.getPos(),self.s,'km/h',self.ride.speed if self.ride else 0,flush=True)
-  if i==6:self.key('enter');self.yaw=heading(60)-27;self.keys.add('w')
+  if i==6:self.key('enter');self.yaw=heading(60)-70;self.keys.add('w')
   if i==23:self.keys.clear();self.travel(60);self.key('e');assert self.sit;self.yaw=80
   if i==44:self.key('e');self.pos=at(61,-10.6);self.key('f')
   if i==70:assert self.ride==self.rides[0]
@@ -166,20 +170,26 @@ class Marine(ShowBase):
   if i==140:self.key('f');assert not self.ride;self.pos=at(53,-3.7);self.key('f')
   if i==163:self.keys.add('w')
   if i==221:assert self.ride.speed>0;self.keys.clear();self.travel(2040);self.clock=21;self.yaw=heading(2040)-12
-  if i==251:self.clock=14;self.rain=.93
-  if i==269:self.rain=0;self.travel(3540);self.yaw=heading(self.s)+40
-  if i==284:self.travel(60);self.yaw=heading(60)-10
+  if i==238:self.snap('Streetlights')
+  if i==240:self.travel(480);self.clock=21;self.photo=True;self.free=at(480,-82,22);self.angle=Vec3(-4,-5,0)
+  if i==251:self.photo=False;self.travel(2040);self.yaw=heading(2040)-12;self.clock=14;self.rain=.93
+  if i==269:self.rain=0;self.travel(3540);self.yaw=heading(self.s)+50
+  if i==284:self.travel(60);self.yaw=heading(60)-8
   if i==301:
+   print('walkthrough including captures',len(self.samples)/sum(self.samples),'fps')
    self.key('escape');assert self.ui.sheet==1;self.key('escape');assert self.ui.sheet==0
-   self.key('t');assert self.ui.sheet==2;self.key('escape');self.key('tab');self.key('2');assert self.ride.bike
+   self.key('t');assert self.ui.sheet==2;self.key('escape');self.key('m');assert self.ui.sheet==4;self.key('escape');self.key('tab');self.key('2');assert self.ride.bike
    session.save(self,self.file);self.travel(3540);session.restore(self,self.file);assert self.ride.bike
-   self.key('r');self.keys.clear();self.keys.add('w');self.samples=[]
-  if i==370:self.keys.add('a')
+   self.key('r');self.keys.clear();self.keys.add('w');self.samples=[];self.key('g')
+  if i==370:self.keys.add('a');self.preTurn=self.ride.root.getH()
   if i==383:self.keys.discard('a')
-  if i==400:print('steer',self.ride.root.getH(),self.ride.speed);self.keys.clear();self.keys.add('s')
-  if i==450:print('brake',self.ride.speed);self.keys.clear()
-  if i==490:
-   print('mean fps',len(self.samples)/sum(self.samples),'p95 ms',sorted(self.samples)[int(.95*len(self.samples))]*1000);self.userExit()
+  if i==400:assert abs(self.ride.root.getH()-self.preTurn)>.5;self.preBrake=self.ride.speed;print('steer',self.ride.root.getH(),self.ride.speed);self.keys.clear();self.keys.add('s')
+  if i==450:assert self.ride.speed<self.preBrake;print('brake',self.ride.speed);self.keys.clear()
+  if i in [490,600,710]:
+   print('sample',self.win.getXSize(),self.win.getYSize(),'mean fps',len(self.samples)/sum(self.samples),'p95 ms',sorted(self.samples)[int(.95*len(self.samples))]*1000,'frames',len(self.samples))
+   if i==710:print('PASS');self.userExit()
+   else:self.resize(900 if i==490 else 1080)
+  if i in [510,620]:self.samples=[]
 Marine().run()
 
 
